@@ -7,16 +7,14 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,[STRIPPED]">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Tahoma,Arial;-webkit-tap-highlight-color:transparent}
-:root{--teal:#0f766e;--teal2:#14b8a6;--bg:#eef2f7;--card:#ffffff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--radius:18px}
-html{font-size:16px}
-body{margin:0;background:var(--bg);color:var(--text);padding:clamp(8px,2vw,20px);padding-bottom:calc(100px + env(safe-area-inset-bottom));line-height:1.5}
+:root{--teal:#0f766e;--bg:#eef2f7;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0}
+body{margin:0;background:var(--bg);color:var(--text);padding:clamp(8px,2vw,20px);padding-bottom:calc(110px + env(safe-area-inset-bottom));line-height:1.5}
 body.dark{background:#0f172a;color:#f1f5f9}
-body.dark .detail,body.dark .person,body.dark .card,body.dark .footer,body.dark .item,body.dark .search input,body.dark .add-box{background:#1e293b;color:#f1f5f9;border-color:#334155}
+body.dark .detail,body.dark .person,body.dark .card,body.dark .footer,body.dark .item,body.dark .search input,body.dark .add-box,body.dark .home-card{background:#1e293b;color:#f1f5f9;border-color:#334155}
 body.dark input,body.dark select{background:#334155;color:white;border-color:#475569}
 body.dark .mini{background:#0f172a}
 .wrap{width:100%;max-width:1100px;margin:0 auto}
@@ -30,7 +28,13 @@ body.dark .mini{background:#0f172a}
 .stat small{display:block;opacity:.95;font-size:13px}
 .stat b{font-size:clamp(18px,4vw,24px);word-break:break-word}
 .sync{margin-top:10px;font-size:12px;background:rgba(0,0,0,.18);display:inline-block;padding:5px 12px;border-radius:20px;max-width:100%;word-break:break-word}
-.search{margin:16px 0 10px;position:relative}
+.nav{display:flex;gap:8px;margin:16px 0;background:white;padding:6px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:8px;z-index:20}
+body.dark .nav{background:#1e293b}
+.nav button{flex:1;border:none;padding:14px 8px;border-radius:14px;font-weight:900;font-size:clamp(14px,4vw,16px);cursor:pointer;background:transparent;color:#64748b}
+.nav button.active{background:#0f766e;color:white;box-shadow:0 4px 12px rgba(15,118,110,.3)}
+.page{display:none}.page.active{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.search{margin:14px 0 10px;position:relative}
 .search input{width:100%;padding:15px 46px 15px 15px;border:2px solid var(--border);border-radius:16px;font-size:16px;background:white;outline:none}
 .search input:focus{border-color:var(--teal)}
 .search span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px}
@@ -40,6 +44,15 @@ body.dark .mini{background:#0f172a}
 .btn{border:none;padding:13px 16px;border-radius:12px;font-weight:800;cursor:pointer;color:white;font-size:15px}
 .btn-teal{background:#0f766e}.btn-orange{background:#ea580c}.btn-green{background:#16a34a}.btn-red{background:#dc2626}.btn-dark{background:#334155}.btn-gray{background:#e2e8f0;color:#334155}
 .section-title{margin:18px 4px 8px;font-weight:900;font-size:clamp(16px,4vw,18px);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.home-card{background:white;border-radius:20px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-top:14px}
+.home-card h3{margin:0 0 6px;font-size:clamp(18px,4.5vw,20px)}
+.home-card p{margin:0;color:var(--muted);font-size:13px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quick-grid button{border:none;border-radius:16px;padding:16px 10px;font-weight:900;font-size:clamp(14px,3.8vw,16px);cursor:pointer;color:white}
+.quick-grid button small{display:block;font-weight:400;opacity:.9;font-size:12px;margin-top:3px}
+.recent-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8fafc;padding:12px;border-radius:14px;margin-top:8px;border:1px solid #f1f5f9}
+body.dark .recent-item{background:#0f172a;border-color:#334155}
+.recent-item b{word-break:break-word}.recent-item small{color:var(--muted);display:block}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .person{background:white;border:2px solid transparent;border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative;overflow:hidden;min-width:0}
 .person:active{transform:scale(.98)}
@@ -70,8 +83,7 @@ body.dark .mini{background:#0f172a}
 .item>div:first-child{flex:1;min-width:0;word-break:break-word}
 .item small{color:var(--muted);display:block;word-break:break-word}
 .item .tx-right{text-align:left;flex-shrink:0}
-.up{color:#ea580c;font-weight:900}
-.down{color:#16a34a;font-weight:900}
+.up{color:#ea580c;font-weight:900}.down{color:#16a34a;font-weight:900}
 .empty{text-align:center;color:#94a3b8;padding:24px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center;z-index:99}
 .modal.open{display:flex}
@@ -106,32 +118,21 @@ body.dark .mini{background:#0f172a}
 .report-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding:14px;background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;font-weight:900;font-size:clamp(16px,4vw,19px)}
 @media (max-width:600px){
   .people{grid-template-columns:repeat(2,1fr)}
-  .add-box{flex-direction:column}
-  .add-box input{width:100%}
-  .actions{flex-direction:column}
-  .tools .btn{min-width:100%}
-  .mini-stats{flex-direction:column}
-  .person-head{flex-direction:row}
-  .top-actions button{flex:1;min-width:110px}
+  .add-box{flex-direction:column}.add-box input{width:100%}
+  .actions{flex-direction:column}.tools .btn{min-width:100%}
+  .mini-stats{flex-direction:column}.top-actions button{flex:1;min-width:110px}
   .card{border-radius:18px 18px 0 0;padding:16px}
-  .item{flex-direction:column}
-  .item .tx-right{text-align:right;width:100%}
-  .report-info{flex-direction:column}
-  .report-total{flex-direction:column;text-align:center}
+  .item{flex-direction:column}.item .tx-right{text-align:right;width:100%}
+  .report-info{flex-direction:column}.report-total{flex-direction:column;text-align:center}
+  .quick-grid{grid-template-columns:1fr}
 }
-@media (min-width:601px) and (max-width:900px){
-  .people{grid-template-columns:repeat(3,1fr)}
-  .wrap{padding:0 6px}
-}
+@media (min-width:601px) and (max-width:900px){.people{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:901px){
   .people{grid-template-columns:repeat(4,1fr)}
-  .detail{display:block}
   .card{border-radius:22px;margin:auto;max-height:90vh}
   .modal{align-items:center;padding:20px}
 }
-@media (min-width:1200px){
-  .people{grid-template-columns:repeat(5,1fr)}
-}
+@media (min-width:1200px){.people{grid-template-columns:repeat(5,1fr)}}
 @media print{
   @page{margin:12mm}
   body{background:#fff!important;padding:0!important;margin:0!important}
@@ -159,115 +160,121 @@ body.dark .mini{background:#0f172a}
   <div style="margin-top:10px;font-size:13px" id="countPeople"></div>
   <div class="sync" id="syncStatus">⏳ جاري الاتصال...</div>
 </div>
-<div class="search">
-  <span>🔍</span>
-  <input id="searchInput" placeholder="ابحث عن شخص..." oninput="onSearch()">
-  <button id="clearSearchBtn" onclick="clearSearch()">✕ مسح</button>
+
+<div class="nav">
+  <button id="navHome" class="active" onclick="showPage('home')">🏠 الرئيسية</button>
+  <button id="navPeople" onclick="showPage('people')">👥 عرض الأسماء</button>
 </div>
-<div class="add-box">
-  <input id="newName" placeholder="اسم الشخص الجديد">
-  <input id="newPhone" placeholder="رقمه" inputmode="tel">
-  <button class="btn btn-teal" onclick="addPerson()">+ إضافة</button>
+
+<!-- ============ الصفحة الرئيسية ============ -->
+<div id="pageHome" class="page active">
+  <div class="search">
+    <span>🔍</span>
+    <input id="searchHome" placeholder="ابحث عن شخص حتى تضيف له دين او تسديد..." oninput="onSearchHome()">
+    <button id="clearHomeBtn" onclick="clearHomeSearch()">✕ مسح</button>
+  </div>
+  <div class="add-box">
+    <input id="newName" placeholder="اسم الشخص الجديد">
+    <input id="newPhone" placeholder="رقمه" inputmode="tel">
+    <button class="btn btn-teal" onclick="addPerson()">+ إضافة</button>
+  </div>
+
+  <div class="home-card" id="homeSelectedCard">
+    <h3>👤 الشخص المختار</h3>
+    <p id="homeSelectedText">اختار شخص من البحث حتى تضيف له دين او تسديد</p>
+    <div class="quick-grid">
+      <button style="background:#ea580c" onclick="openModal('debt')">+ أضف دين<small>حنطة - فلوس - سلف</small></button>
+      <button style="background:#16a34a" onclick="openModal('pay')">💵 تسديد<small>سدد جزء او كامل</small></button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-dark" onclick="openReport()">🧾 تقرير هذا الشهر</button>
+      <button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button>
+    </div>
+  </div>
+
+  <div class="home-card">
+    <h3>🔍 نتائج البحث</h3>
+    <p>اكتب اسم بالبحث فوق، واضغط على الشخص حتى تختاره</p>
+    <div id="homeResults"></div>
+  </div>
+
+  <div class="home-card">
+    <h3>🕑 آخر العمليات</h3>
+    <p>آخر 5 عمليات صارت بكل الأسماء</p>
+    <div id="recentList"></div>
+  </div>
 </div>
-<div class="section-title"><span>👥 الأشخاص</span><span id="peopleCountLabel" style="font-size:13px;color:#64748b"></span></div>
-<div class="people" id="peopleList"></div>
-<div class="detail" id="detail"></div>
+
+<!-- ============ صفحة الأسماء ============ -->
+<div id="pagePeople" class="page">
+  <div class="search">
+    <span>🔍</span>
+    <input id="searchPeople" placeholder="ابحث عن اسم في قائمة الأسماء..." oninput="onSearchPeople()">
+    <button id="clearPeopleBtn" onclick="clearPeopleSearch()">✕ مسح</button>
+  </div>
+  <div class="add-box">
+    <input id="newName2" placeholder="اسم الشخص الجديد">
+    <input id="newPhone2" placeholder="رقمه" inputmode="tel">
+    <button class="btn btn-teal" onclick="addPersonFromPeople()">+ إضافة</button>
+  </div>
+  <div class="section-title"><span>👥 كل الأسماء</span><span id="peopleCountLabel" style="font-size:13px;color:#64748b"></span></div>
+  <div class="people" id="peopleList"></div>
+  <div class="detail" id="detail"></div>
+</div>
+
 <div class="footer">
   <button class="btn btn-dark" onclick="exportBackup()">⬇️ نسخة</button>
   <button class="btn btn-gray" onclick="document.getElementById('fileInput').click()">⬆️ استيراد</button>
   <input type="file" id="fileInput" hidden accept=".json" onchange="importBackup(event)">
   <button class="btn btn-red" onclick="clearAll()">🗑️ مسح الكل</button>
 </div>
+
 <div class="modal" id="settingsModal">
   <div class="card">
     <h3>⚙️ الإعدادات</h3>
-    <div class="setting">
-      <div><b>🌙 الوضع الليلي</b><small>خلفية داكنة مريحة</small></div>
-      <div class="switch" id="swDark" onclick="toggleDark()"></div>
-    </div>
-    <div class="setting">
-      <div><b>🔔 تذكير التسديد</b><small>تنبيه يومي الساعة 9 صباحا</small></div>
-      <div class="switch" id="swNotify" onclick="toggleNotify()"></div>
-    </div>
-    <div class="setting" style="display:block">
-      <b>💵 العملة</b>
-      <select id="currencySelect" onchange="changeCurrency()">
-        <option value="د.ع">دينار عراقي - د.ع</option>
-        <option value="$">دولار - $</option>
-        <option value="ر.س">ريال سعودي - ر.س</option>
-        <option value="د.أ">دينار اردني - د.أ</option>
-      </select>
-    </div>
-    <div class="setting" style="display:block">
-      <b>↕️ ترتيب الأشخاص</b>
-      <select id="sortSelect" onchange="changeSort()">
-        <option value="new">الأحدث أولا</option>
-        <option value="name">حسب الاسم أ-ي</option>
-        <option value="big">أكبر دين أولا</option>
-        <option value="small">أصغر دين أولا</option>
-      </select>
-    </div>
-    <div class="setting">
-      <div><b>☁️ قاعدة بيانات سحابية</b><small id="cloudInfo">مفعلة</small></div>
-      <button class="btn btn-dark" style="padding:8px 12px;font-size:13px" onclick="alert('قاعدة البيانات مفعلة - app-deen')">مفعلة ✅</button>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn btn-gray" onclick="closeSettings()">إغلاق</button>
-      <button class="btn btn-green" onclick="closeSettings()">تم ✅</button>
-    </div>
+    <div class="setting"><div><b>🌙 الوضع الليلي</b><small>خلفية داكنة مريحة</small></div><div class="switch" id="swDark" onclick="toggleDark()"></div></div>
+    <div class="setting"><div><b>🔔 تذكير التسديد</b><small>تنبيه يومي الساعة 9 صباحا</small></div><div class="switch" id="swNotify" onclick="toggleNotify()"></div></div>
+    <div class="setting" style="display:block"><b>💵 العملة</b><select id="currencySelect" onchange="changeCurrency()"><option value="د.ع">دينار عراقي - د.ع</option><option value="$">دولار - $</option><option value="ر.س">ريال سعودي - ر.س</option><option value="د.أ">دينار اردني - د.أ</option></select></div>
+    <div class="setting" style="display:block"><b>↕️ ترتيب الأشخاص</b><select id="sortSelect" onchange="changeSort()"><option value="new">الأحدث أولا</option><option value="name">حسب الاسم أ-ي</option><option value="big">أكبر دين أولا</option><option value="small">أصغر دين أولا</option></select></div>
+    <div class="setting"><div><b>☁️ قاعدة بيانات سحابية</b><small id="cloudInfo">مفعلة</small></div><button class="btn btn-dark" style="padding:8px 12px;font-size:13px" onclick="alert('قاعدة البيانات مفعلة - app-deen')">مفعلة ✅</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-gray" onclick="closeSettings()">إغلاق</button><button class="btn btn-green" onclick="closeSettings()">تم ✅</button></div>
   </div>
 </div>
+
 <div class="modal" id="modal">
   <div class="card">
     <h3 id="modalTitle">أضف دين</h3>
-    <label>المبلغ</label>
-    <input id="amountInput" type="number" inputmode="numeric" placeholder="مثلا: 50000">
-    <label>التفاصيل</label>
-    <input id="noteInput" placeholder="شنو أخذ؟ مثلا: 10 كيلو حنطة">
-    <label>التاريخ</label>
-    <input id="dateInput" type="date">
-    <div class="row" style="margin-top:12px">
-      <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-green" onclick="saveTransaction()">حفظ ✅</button>
-    </div>
+    <label>المبلغ</label><input id="amountInput" type="number" inputmode="numeric" placeholder="مثلا: 50000">
+    <label>التفاصيل</label><input id="noteInput" placeholder="شنو أخذ؟ مثلا: 10 كيلو حنطة">
+    <label>التاريخ</label><input id="dateInput" type="date">
+    <div class="row" style="margin-top:12px"><button class="btn btn-gray" onclick="closeModal()">إلغاء</button><button class="btn btn-green" onclick="saveTransaction()">حفظ ✅</button></div>
   </div>
 </div>
+
 <div class="modal" id="personModal">
   <div class="card">
     <h3>تعديل الشخص</h3>
     <label>الاسم</label><input id="editName">
     <label>رقم الهاتف</label><input id="editPhone" inputmode="tel">
-    <div class="row" style="margin-top:12px">
-      <button class="btn btn-gray" onclick="closePersonModal()">إلغاء</button>
-      <button class="btn btn-teal" onclick="savePersonEdit()">حفظ</button>
-    </div>
+    <div class="row" style="margin-top:12px"><button class="btn btn-gray" onclick="closePersonModal()">إلغاء</button><button class="btn btn-teal" onclick="savePersonEdit()">حفظ</button></div>
   </div>
 </div>
+
 <div class="modal" id="editTxModal">
   <div class="card">
     <h3>تعديل العملية</h3>
     <label>المبلغ</label><input id="editAmount" type="number" inputmode="numeric">
     <label>التفاصيل</label><input id="editNote">
-    <label>النوع</label>
-    <select id="editType">
-      <option value="debt">أخذ دين</option>
-      <option value="pay">تسديد</option>
-    </select>
-    <div class="row" style="margin-top:12px">
-      <button class="btn btn-gray" onclick="closeEditTx()">إلغاء</button>
-      <button class="btn btn-green" onclick="saveEditTx()">حفظ</button>
-    </div>
+    <label>النوع</label><select id="editType"><option value="debt">أخذ دين</option><option value="pay">تسديد</option></select>
+    <div class="row" style="margin-top:12px"><button class="btn btn-gray" onclick="closeEditTx()">إلغاء</button><button class="btn btn-green" onclick="saveEditTx()">حفظ</button></div>
   </div>
 </div>
+
 <div class="modal" id="reportModal">
   <div class="card">
     <h3>🧾 تقرير الشخص - هذا الشهر + الكلي</h3>
     <div id="reportPreview"></div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn btn-gray" onclick="closeReport()">إغلاق</button>
-      <button class="btn btn-dark" onclick="doPrint()">🖨️ طباعة / PDF</button>
-      <button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button>
-    </div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-gray" onclick="closeReport()">إغلاق</button><button class="btn btn-dark" onclick="doPrint()">🖨️ طباعة / PDF</button><button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button></div>
   </div>
 </div>
 </div>
@@ -275,15 +282,7 @@ body.dark .mini{background:#0f172a}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyBDvSdno0TcqpiAeljtjhNniu6z_hZwxPk",
-  authDomain: "app-deen.firebaseapp.com",
-  projectId: "app-deen",
-  storageBucket: "app-deen.firebasestorage.app",
-  messagingSenderId: "222194043483",
-  appId: "1:222194043483:web:481231747c621fa61dcd7e",
-  measurementId: "G-DY92TG1MMC"
-};
+const firebaseConfig = { apiKey: "AIzaSyBDvSdno0TcqpiAeljtjhNniu6z_hZwxPk", authDomain: "app-deen.firebaseapp.com", projectId: "app-deen", storageBucket: "app-deen.firebasestorage.app", messagingSenderId: "222194043483", appId: "1:222194043483:web:481231747c621fa61dcd7e", measurementId: "G-DY92TG1MMC" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 let people = [];
@@ -296,7 +295,9 @@ let currentType = 'debt';
 let editingTxIndex = -1;
 let cloudEnabled = true;
 let isSyncingFromCloud = false;
-let searchQuery = '';
+let searchHome = '';
+let searchPeople = '';
+let currentPage = 'home';
 function saveSettings(){ localStorage.setItem('debt_settings_v8', JSON.stringify(settings)); applySettings(); }
 function applySettings(){
   document.body.classList.toggle('dark', settings.dark);
@@ -328,7 +329,6 @@ async function saveToCloud(){
 }
 window.save = function(){ localStorage.setItem('debt_app_v8', JSON.stringify(people)); render(); saveToCloud(); }
 window.getTotal = (p)=> p.history.reduce((s,t)=>s+t.amount,0);
-window.getTaken = (p)=> p.history.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
 window.getPaid = (p)=> p.history.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
 function isThisMonth(t){
   const now = new Date(); let d = null;
@@ -341,21 +341,38 @@ window.getMonthTaken = (p)=> p.history.filter(t=>t.amount>0 && isThisMonth(t)).r
 window.getMonthPaid = (p)=> p.history.filter(t=>t.amount<0 && isThisMonth(t)).reduce((s,t)=>s+Math.abs(t.amount),0);
 window.fmt = (n)=> Number(n||0).toLocaleString('en-US') + ' ' + settings.currency;
 window.todayISO = ()=> new Date().toISOString().slice(0,10);
-window.onSearch = function(){
-  searchQuery = document.getElementById('searchInput').value.trim();
-  document.getElementById('clearSearchBtn').style.display = searchQuery ? 'block' : 'none';
+window.showPage = function(page){
+  currentPage = page;
+  document.getElementById('pageHome').classList.toggle('active', page==='home');
+  document.getElementById('pagePeople').classList.toggle('active', page==='people');
+  document.getElementById('navHome').classList.toggle('active', page==='home');
+  document.getElementById('navPeople').classList.toggle('active', page==='people');
+  window.scrollTo({top:0, behavior:'smooth'});
   render();
 }
-window.clearSearch = function(){
-  searchQuery = '';
-  document.getElementById('searchInput').value = '';
-  document.getElementById('clearSearchBtn').style.display = 'none';
+window.onSearchHome = function(){
+  searchHome = document.getElementById('searchHome').value.trim();
+  document.getElementById('clearHomeBtn').style.display = searchHome ? 'block' : 'none';
+  renderHomeOnly();
+}
+window.clearHomeSearch = function(){ searchHome=''; document.getElementById('searchHome').value=''; document.getElementById('clearHomeBtn').style.display='none'; renderHomeOnly(); }
+window.onSearchPeople = function(){
+  searchPeople = document.getElementById('searchPeople').value.trim();
+  document.getElementById('clearPeopleBtn').style.display = searchPeople ? 'block' : 'none';
   render();
 }
+window.clearPeopleSearch = function(){ searchPeople=''; document.getElementById('searchPeople').value=''; document.getElementById('clearPeopleBtn').style.display='none'; render(); }
 window.selectPerson = function(origIndex){
   selectedIndex = origIndex;
-  clearSearch(); render();
-  setTimeout(()=>{ document.getElementById('detail')?.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+  render();
+  if(currentPage==='people'){
+    setTimeout(()=>{ document.getElementById('detail')?.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+  }
+}
+window.selectPersonFromHome = function(origIndex){
+  selectedIndex = origIndex;
+  render();
+  document.getElementById('homeSelectedCard')?.scrollIntoView({behavior:'smooth'});
 }
 window.openSettings = ()=>{ document.getElementById('settingsModal').classList.add('open'); applySettings(); }
 window.closeSettings = ()=> document.getElementById('settingsModal').classList.remove('open');
@@ -374,7 +391,15 @@ window.addPerson = function(){
   if(!name) return alert('اكتب اسم الشخص');
   people.push({name, phone, history:[], createdAt: Date.now()});
   document.getElementById('newName').value=''; document.getElementById('newPhone').value='';
-  selectedIndex=people.length-1; clearSearch(); save();
+  selectedIndex=people.length-1; save();
+}
+window.addPersonFromPeople = function(){
+  const name=document.getElementById('newName2').value.trim();
+  const phone=document.getElementById('newPhone2').value.trim();
+  if(!name) return alert('اكتب اسم الشخص');
+  people.push({name, phone, history:[], createdAt: Date.now()});
+  document.getElementById('newName2').value=''; document.getElementById('newPhone2').value='';
+  selectedIndex=people.length-1; save();
 }
 window.deletePerson = function(i){
   if(!confirm('متأكد تريد تحذف '+people[i].name+' وكل سجله؟')) return;
@@ -445,31 +470,7 @@ function buildReportHTML(p){
       rows += `<tr><td>${idx+1}</td><td>${t.note}<br><small style="color:#666">${t.date}</small></td><td style="color:${t.amount>0?'#ea580c':'#16a34a'};font-weight:800">${t.amount>0?'أخذ +':'سدد -'} ${fmt(Math.abs(t.amount))}</td></tr>`;
     });
   }
-  return `
-  <div class="report">
-    <div class="report-head">
-      <h2>🧾 تقرير دين - ${p.name}</h2>
-      <p>تاريخ التقرير: ${today}</p>
-      <p>الشهر: ${monthName} | من ${monthStart} إلى ${today}</p>
-    </div>
-    <div class="report-info">
-      <div>الاسم: <b>${p.name}</b><br>الرقم: <b>${p.phone||'---'}</b></div>
-      <div style="text-align:left">عمليات هذا الشهر: <b>${monthHistory.length}</b><br>العمليات الكلي: <b>${p.history.length}</b></div>
-    </div>
-    <div class="month-box">
-      <h4>📅 حساب هذا الشهر فقط - من يوم 1</h4>
-      <div class="month-row"><span>مجموع اللي أخذه خلال هذا الشهر:</span><b style="color:#ea580c">${fmt(monthTaken)}</b></div>
-      <div class="month-row"><span>مجموع اللي سدده خلال هذا الشهر:</span><b style="color:#16a34a">${fmt(monthPaid)}</b></div>
-      <div class="month-row"><span>الصافي لهذا الشهر:</span><b>${fmt(monthTaken - monthPaid)}</b></div>
-    </div>
-    <div style="font-weight:800;margin:10px 0">تفاصيل عمليات هذا الشهر:</div>
-    <table class="report-table">
-      <tr><th>#</th><th>التفاصيل</th><th>المبلغ</th></tr>
-      ${rows}
-    </table>
-    <div class="report-total"><span>الباقي عليه خلال كل المدة (الكلي):</span><span>${fmt(totalAll)}</span></div>
-    <p style="font-size:12px;color:#666;text-align:center;margin:8px 0 0">هذا الباقي يشمل كل الشهور السابقة + هذا الشهر</p>
-  </div>`;
+  return `<div class="report"><div class="report-head"><h2>🧾 تقرير دين - ${p.name}</h2><p>تاريخ التقرير: ${today}</p><p>الشهر: ${monthName} | من ${monthStart} إلى ${today}</p></div><div class="report-info"><div>الاسم: <b>${p.name}</b><br>الرقم: <b>${p.phone||'---'}</b></div><div style="text-align:left">عمليات هذا الشهر: <b>${monthHistory.length}</b><br>العمليات الكلي: <b>${p.history.length}</b></div></div><div class="month-box"><h4>📅 حساب هذا الشهر فقط - من يوم 1</h4><div class="month-row"><span>مجموع اللي أخذه خلال هذا الشهر:</span><b style="color:#ea580c">${fmt(monthTaken)}</b></div><div class="month-row"><span>مجموع اللي سدده خلال هذا الشهر:</span><b style="color:#16a34a">${fmt(monthPaid)}</b></div><div class="month-row"><span>الصافي لهذا الشهر:</span><b>${fmt(monthTaken - monthPaid)}</b></div></div><div style="font-weight:800;margin:10px 0">تفاصيل عمليات هذا الشهر:</div><table class="report-table"><tr><th>#</th><th>التفاصيل</th><th>المبلغ</th></tr>${rows}</table><div class="report-total"><span>الباقي عليه خلال كل المدة (الكلي):</span><span>${fmt(totalAll)}</span></div><p style="font-size:12px;color:#666;text-align:center;margin:8px 0 0">هذا الباقي يشمل كل الشهور السابقة + هذا الشهر</p></div>`;
 }
 window.openReport = function(){
   if(selectedIndex<0) return alert('اختار شخص أولا');
@@ -498,13 +499,11 @@ window.shareReportWhatsApp = function(){
   const phone=(p.phone||'').replace(/[^0-9]/g,'');
   window.open(phone?'https://wa.me/'+phone+'?text='+msg:'https://wa.me/?text='+msg,'_blank');
 }
-window.shareWhatsApp = window.shareReportWhatsApp;
 window.exportBackup = function(){
   const data={app:'debt',version:8,exportedAt:new Date().toISOString(),people,settings};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='debt-backup-'+todayISO()+'.json'; a.click();
-  navigator.clipboard?.writeText(JSON.stringify(data)).catch(()=>{});
-  alert('تم تصدير النسخة ✅ ونسخها ايضا');
+  alert('تم تصدير النسخة ✅');
 }
 window.importBackup = function(e){
   const file=e.target.files[0]; if(!file) return;
@@ -514,65 +513,48 @@ window.clearAll = function(){
   if(!confirm('متأكد تريد تمسح كل البيانات؟ سوي نسخة احتياطية قبلها')) return;
   people=[]; selectedIndex=-1; save();
 }
-window.printRecord = window.openReport;
+function sortedPeople(){
+  let arr = people.map((p,i)=>({p,orig:i}));
+  if(settings.sort==='name') arr.sort((a,b)=>a.p.name.localeCompare(b.p.name,'ar'));
+  if(settings.sort==='big') arr.sort((a,b)=>getTotal(b.p)-getTotal(a.p));
+  if(settings.sort==='small') arr.sort((a,b)=>getTotal(a.p)-getTotal(b.p));
+  if(settings.sort==='new') arr.sort((a,b)=>(b.p.createdAt||0)-(a.p.createdAt||0));
+  return arr;
+}
+function renderHomeOnly(){
+  const p = people[selectedIndex];
+  document.getElementById('homeSelectedText').innerHTML = p ? `المختار هسه: <b style="color:#0f766e;font-size:18px">${p.name}</b> - الباقي عليه: <b>${fmt(getTotal(p))}</b> - 📞 ${p.phone||'بدون رقم'}` : 'اختار شخص من البحث حتى تضيف له دين او تسديد';
+  let filtered = sortedPeople().filter(x=>!searchHome || x.p.name.includes(searchHome) || (x.p.phone||'').includes(searchHome));
+  if(!searchHome){
+    document.getElementById('homeResults').innerHTML = '<div class="empty">اكتب اسم بالبحث فوق حتى تطلع النتائج هنا</div>';
+  } else {
+    document.getElementById('homeResults').innerHTML = filtered.map(({p,orig})=>`<div class="recent-item" onclick="selectPersonFromHome(${orig})" style="cursor:pointer"><div><b>${p.name}</b><small>📞 ${p.phone||'بدون رقم'}</small></div><div style="text-align:left"><b>${fmt(getTotal(p))}</b><small>اضغط للاختيار ✅</small></div></div>`).join('') || '<div class="empty">ماكو نتائج</div>';
+  }
+  let allTx = [];
+  people.forEach((pp,pi)=>{ pp.history.forEach((t,ti)=>{ allTx.push({pp, pi, t, ti}); }); });
+  allTx.sort((a,b)=> (b.t.iso||'').localeCompare(a.t.iso||''));
+  let last5 = allTx.slice(0,5);
+  document.getElementById('recentList').innerHTML = last5.length===0 ? '<div class="empty">ماكو عمليات بعد</div>' : last5.map(x=>`<div class="recent-item"><div><b>${x.pp.name}</b><small>${x.t.note} - ${x.t.date}</small></div><div class="${x.t.amount>0?'up':'down'}">${x.t.amount>0?'+':''}${fmt(x.t.amount)}</div></div>`).join('');
+}
 window.render = function(){
   let totalAll=0, totalPaid=0;
   people.forEach(p=>{ totalAll+=getTotal(p); totalPaid+=getPaid(p); });
   document.getElementById('totalAll').innerText=fmt(totalAll);
   document.getElementById('totalPaid').innerText=fmt(totalPaid);
   document.getElementById('countPeople').innerText=people.length+' شخص';
-  document.getElementById('peopleCountLabel').innerText = searchQuery ? 'نتائج البحث: ' + people.filter(p=>p.name.includes(searchQuery)).length : people.length + ' شخص';
-  let filtered = people.map((p,i)=>({p,orig:i})).filter(x=>!searchQuery || x.p.name.includes(searchQuery) || (x.p.phone||'').includes(searchQuery));
-  if(settings.sort==='name') filtered.sort((a,b)=>a.p.name.localeCompare(b.p.name,'ar'));
-  if(settings.sort==='big') filtered.sort((a,b)=>getTotal(b.p)-getTotal(a.p));
-  if(settings.sort==='small') filtered.sort((a,b)=>getTotal(a.p)-getTotal(b.p));
-  if(settings.sort==='new') filtered.sort((a,b)=>(b.p.createdAt||0)-(a.p.createdAt||0));
-  document.getElementById('peopleList').innerHTML = filtered.map(({p,orig})=>`
-    <div class="person ${orig===selectedIndex?'active':''}" onclick="selectPerson(${orig})">
-      <div class="check">${orig===selectedIndex?'✓':''}</div>
-      <b>${p.name}</b><div class="phone">${p.phone||'بدون رقم'}</div>
-      <div class="amt">${fmt(getTotal(p))}</div><div class="hint">باقي عليه - كل المدة</div>
-      ${getTotal(p)===0 && p.history.length>0 ? '<span class="badge">✅ مسدد بالكامل</span>':''}
-    </div>`).join('') || '<div class="empty" style="grid-column:1/-1">ماكو نتائج، جرب اسم ثاني أو ضيف شخص جديد</div>';
+  document.getElementById('peopleCountLabel').innerText = searchPeople ? 'نتائج البحث: ' + people.filter(p=>p.name.includes(searchPeople)).length : people.length + ' شخص';
+  renderHomeOnly();
+  let filtered = sortedPeople().filter(x=>!searchPeople || x.p.name.includes(searchPeople) || (x.p.phone||'').includes(searchPeople));
+  document.getElementById('peopleList').innerHTML = filtered.map(({p,orig})=>`<div class="person ${orig===selectedIndex?'active':''}" onclick="selectPerson(${orig})"><div class="check">${orig===selectedIndex?'✓':''}</div><b>${p.name}</b><div class="phone">${p.phone||'بدون رقم'}</div><div class="amt">${fmt(getTotal(p))}</div><div class="hint">باقي عليه - كل المدة</div>${getTotal(p)===0 && p.history.length>0 ? '<span class="badge">✅ مسدد بالكامل</span>':''}</div>`).join('') || '<div class="empty" style="grid-column:1/-1">ماكو نتائج، جرب اسم ثاني أو ضيف شخص جديد</div>';
   const detail=document.getElementById('detail');
   if(selectedIndex<0 || !people[selectedIndex]){ detail.innerHTML='<div class="empty">اضغط على أي شخص حتى يطلع سجله هنا 👆</div>'; return; }
   const p=people[selectedIndex];
   const firstLetter = p.name.charAt(0) || '?';
-  detail.innerHTML=`
-    <div class="person-head">
-      <div class="avatar">${firstLetter}</div>
-      <div class="head-info">
-        <h2>${p.name}</h2>
-        <p>📞 ${p.phone||'بدون رقم'} • الباقي الكلي: <b style="color:#0f766e">${fmt(getTotal(p))}</b></p>
-      </div>
-      <div><button class="iconbtn" onclick="openPersonEdit()">✏️ تعديل</button> <button class="iconbtn" onclick="deletePerson(${selectedIndex})" style="color:#dc2626">🗑️</button></div>
-    </div>
-    <div class="mini-stats">
-      <div class="mini"><small>🟠 أخذ هذا الشهر</small><b>${fmt(getMonthTaken(p))}</b></div>
-      <div class="mini"><small>🟢 سدد هذا الشهر</small><b>${fmt(getMonthPaid(p))}</b></div>
-      <div class="mini"><small>💰 الباقي الكلي</small><b>${fmt(getTotal(p))}</b></div>
-    </div>
-    <div class="actions">
-      <button class="btn btn-orange" onclick="openModal('debt')">+ أضف دين</button>
-      <button class="btn btn-green" onclick="openModal('pay')">💵 تسديد</button>
-    </div>
-    <div class="tools">
-      <button class="btn btn-dark" onclick="openReport()">🧾 تقرير هذا الشهر</button>
-      <button class="btn btn-gray" onclick="doPrint()">🖨️ طباعة تقريره</button>
-      <button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button>
-    </div>
-    <div class="history"><b>📋 سجل الدين والمدفوعات - الكلي</b>
-      ${p.history.length===0?'<div class="empty">ماكو أي عملية بعد</div>':p.history.map((t,i)=>`
-        <div class="item">
-          <div><b>${t.note}</b><small>${t.date}</small></div>
-          <div class="tx-right"><div class="${t.amount>0?'up':'down'}">${t.amount>0?'+':''}${fmt(t.amount)}</div>
-          <div style="font-size:12px"><a href="#" onclick="openEditTx(${i});return false">تعديل</a> | <a href="#" style="color:#dc2626" onclick="deleteTx(${i});return false">حذف</a></div></div>
-        </div>`).join('')}
-    </div>`;
+  detail.innerHTML=`<div class="person-head"><div class="avatar">${firstLetter}</div><div class="head-info"><h2>${p.name}</h2><p>📞 ${p.phone||'بدون رقم'} • الباقي الكلي: <b style="color:#0f766e">${fmt(getTotal(p))}</b></p></div><div><button class="iconbtn" onclick="openPersonEdit()">✏️ تعديل</button> <button class="iconbtn" onclick="deletePerson(${selectedIndex})" style="color:#dc2626">🗑️</button></div></div><div class="mini-stats"><div class="mini"><small>🟠 أخذ هذا الشهر</small><b>${fmt(getMonthTaken(p))}</b></div><div class="mini"><small>🟢 سدد هذا الشهر</small><b>${fmt(getMonthPaid(p))}</b></div><div class="mini"><small>💰 الباقي الكلي</small><b>${fmt(getTotal(p))}</b></div></div><div class="actions"><button class="btn btn-orange" onclick="openModal('debt')">+ أضف دين</button><button class="btn btn-green" onclick="openModal('pay')">💵 تسديد</button></div><div class="tools"><button class="btn btn-dark" onclick="openReport()">🧾 تقرير هذا الشهر</button><button class="btn btn-gray" onclick="doPrint()">🖨️ طباعة تقريره</button><button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button></div><div class="history"><b>📋 سجل الدين والمدفوعات - الكلي</b>${p.history.length===0?'<div class="empty">ماكو أي عملية بعد</div>':p.history.map((t,i)=>`<div class="item"><div><b>${t.note}</b><small>${t.date}</small></div><div class="tx-right"><div class="${t.amount>0?'up':'down'}">${t.amount>0?'+':''}${fmt(t.amount)}</div><div style="font-size:12px"><a href="#" onclick="openEditTx(${i});return false">تعديل</a> | <a href="#" style="color:#dc2626" onclick="deleteTx(${i});return false">حذف</a></div></div></div>`).join('')}</div>`;
 }
 applySettings();
 render();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
-</html>
+  </html>
