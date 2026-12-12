@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>إدارة الدين</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,[STRIPPED]">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma,Arial}
+body{margin:0;background:#eef2f7;padding:14px;padding-bottom:110px;color:#0f172a}
+body.dark{background:#0f172a;color:#f1f5f9}
+body.dark .detail,body.dark .person,body.dark .card,body.dark .footer,body.dark .item,body.dark .search input{background:#1e293b;color:#f1f5f9;border-color:#334155}
+body.dark input,body.dark select{background:#334155;color:white;border-color:#475569}
+.header{background:linear-gradient(135deg,#0f766e,#0d9488,#14b8a6);color:white;padding:20px;border-radius:22px;text-align:center}
+.header h1{margin:0;font-size:26px}
+.header p{margin:4px 0 0;opacity:.9;font-size:14px}
+.top-actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.top-actions button{background:rgba(255,255,255,.22);border:none;color:white;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700;font-size:14px}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;background:rgba(255,255,255,.22);border-radius:16px;padding:14px 10px}
+.stat small{display:block;opacity:.95;font-size:13px}
+.stat b{font-size:22px}
+.sync{margin-top:10px;font-size:12px;background:rgba(0,0,0,.18);display:inline-block;padding:5px 12px;border-radius:20px}
+.search{margin:16px 0 10px;position:relative}
+.search input{width:100%;padding:15px 46px 15px 15px;border:2px solid #e2e8f0;border-radius:16px;font-size:16px;background:white;outline:none}
+.search input:focus{border-color:#0f766e}
+.search span{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px}
+.search button{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#fee2e2;border:none;padding:6px 10px;border-radius:10px;cursor:pointer;display:none}
+.add-box{display:flex;gap:8px;background:white;padding:10px;border-radius:16px}
+.add-box input{flex:1;padding:13px;border:1px solid #e2e8f0;border-radius:12px;font-size:16px;outline:none}
+.btn{border:none;padding:13px 16px;border-radius:12px;font-weight:800;cursor:pointer;color:white;font-size:15px}
+.btn-teal{background:#0f766e}.btn-orange{background:#ea580c}.btn-green{background:#16a34a}.btn-red{background:#dc2626}.btn-dark{background:#334155}.btn-gray{background:#e2e8f0;color:#334155}
+.section-title{margin:18px 4px 8px;font-weight:900;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person{background:white;border:2px solid transparent;border-radius:18px;padding:14px;cursor:pointer;position:relative;overflow:hidden}
+.person:active{transform:scale(.97)}
+.person.active{background:#0f766e;color:white}
+.person.active .phone,.person.active .hint{color:rgba(255,255,255,.85)}
+.person b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:22px}
+.person .phone{font-size:12px;color:#64748b;margin-top:2px}
+.person .amt{margin-top:12px;font-weight:900;font-size:20px}
+.person .hint{font-size:12px;color:#64748b}
+.check{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:12px}
+.person.active .check{background:white;color:#0f766e}
+.detail{background:white;border-radius:22px;padding:18px;margin-top:18px}
+.person-head{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:#ccfbf1;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex-shrink:0}
+.person-head h2{margin:0;font-size:22px}
+.person-head p{margin:3px 0 0;color:#64748b;font-size:13px}
+.mini-stats{display:flex;gap:8px;margin-top:14px}
+.mini{flex:1;background:#f8fafc;border-radius:14px;padding:10px;text-align:center}
+.mini small{display:block;color:#64748b;font-size:12px}
+.mini b{font-size:16px}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions .btn{flex:1;padding:15px;font-size:16px}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools .btn{padding:10px 12px;font-size:13px;flex:1}
+.history{margin-top:18px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:13px;border-radius:14px;margin-bottom:8px;border:1px solid #f1f5f9}
+.item small{color:#64748b;display:block}
+.up{color:#ea580c;font-weight:900}
+.down{color:#16a34a;font-weight:900}
+.empty{text-align:center;color:#94a3b8;padding:24px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center;z-index:99}
+.modal.open{display:flex}
+.card{background:white;width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px;max-height:92vh;overflow:auto}
+.card h3{margin:0 0 12px}.card label{font-size:13px;color:#64748b}
+.card input,.card select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;background:white;margin:6px 0 10px}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.iconbtn{background:#f1f5f9;border:none;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+.footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px 12px;display:flex;gap:8px;border-top:1px solid #e2e8f0;z-index:10}
+.footer .btn{flex:1;padding:11px;font-size:14px}
+.badge{display:inline-block;background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;margin-top:8px}
+.setting{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setting b{display:block}.setting small{color:#64748b}
+.switch{width:52px;height:28px;background:#cbd5e1;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#16a34a}.switch::after{content:'';position:absolute;top:3px;right:3px;width:22px;height:22px;background:white;border-radius:50%;transition:.2s}
+.switch.on::after{right:27px}
+#printArea{display:none}
+.report{border:2px solid #0f766e;border-radius:16px;padding:20px;background:#fff;color:#111}
+.report-head{text-align:center;border-bottom:2px solid #0f766e;padding-bottom:14px;margin-bottom:14px}
+.report-head h2{margin:0;font-size:24px;color:#0f766e}
+.report-head p{margin:4px 0;color:#64748b}
+.report-info{display:flex;justify-content:space-between;background:#f8fafc;padding:12px;border-radius:12px;margin-bottom:14px}
+.report-info b{font-size:18px}
+.month-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;margin-bottom:12px}
+.month-box h4{margin:0 0 10px;color:#9a3412}
+.month-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #fed7aa}
+.month-row:last-child{border:none}
+.report-table{width:100%;border-collapse:collapse;margin-top:10px}
+.report-table th{background:#0f766e;color:#fff;padding:10px;text-align:right;font-size:14px}
+.report-table td{padding:10px;border-bottom:1px solid #eee;font-size:14px}
+.report-total{display:flex;justify-content:space-between;margin-top:16px;padding:14px;background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;font-weight:900;font-size:19px}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;padding:0!important;margin:0!important}
+  .no-print{display:none!important}
+  #printArea{display:block!important;position:static!important;padding:0!important}
+  .report{border:2px solid #000!important}
+  .report-table th{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+<div class="header">
+  <h1>💰 إدارة الدين</h1>
+  <p>حنطة • فلوس • سلف • كلشي محسوب</p>
+  <div class="top-actions">
+    <button onclick="openSettings()">⚙️ الإعدادات</button>
+    <button onclick="toggleDark()">🌙 الوضع الليلي</button>
+    <button onclick="exportBackup()">⬇️ نسخة احتياطية</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>الباقي على الناس</small><b id="totalAll">0</b></div>
+    <div class="stat"><small>مجموع اللي انسدد</small><b id="totalPaid">0</b></div>
+  </div>
+  <div style="margin-top:10px;font-size:13px" id="countPeople"></div>
+  <div class="sync" id="syncStatus">⏳ جاري الاتصال...</div>
+</div>
+
+<div class="search">
+  <span>🔍</span>
+  <input id="searchInput" placeholder="ابحث عن شخص..." oninput="onSearch()">
+  <button id="clearSearchBtn" onclick="clearSearch()">✕ مسح</button>
+</div>
+
+<div class="add-box">
+  <input id="newName" placeholder="اسم الشخص الجديد">
+  <input id="newPhone" placeholder="رقمه" style="max-width:120px">
+  <button class="btn btn-teal" onclick="addPerson()">+ إضافة</button>
+</div>
+
+<div class="section-title"><span>👥 الأشخاص</span><span id="peopleCountLabel" style="font-size:13px;color:#64748b"></span></div>
+<div class="people" id="peopleList"></div>
+<div class="detail" id="detail"></div>
+
+<div class="footer">
+  <button class="btn btn-dark" onclick="exportBackup()">⬇️ نسخة</button>
+  <button class="btn btn-gray" onclick="document.getElementById('fileInput').click()">⬆️ استيراد</button>
+  <input type="file" id="fileInput" hidden accept=".json" onchange="importBackup(event)">
+  <button class="btn btn-red" onclick="clearAll()">🗑️ مسح الكل</button>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="card">
+    <h3>⚙️ الإعدادات</h3>
+    <div class="setting">
+      <div><b>🌙 الوضع الليلي</b><small>خلفية داكنة مريحة</small></div>
+      <div class="switch" id="swDark" onclick="toggleDark()"></div>
+    </div>
+    <div class="setting">
+      <div><b>🔔 تذكير التسديد</b><small>تنبيه يومي الساعة 9 صباحا</small></div>
+      <div class="switch" id="swNotify" onclick="toggleNotify()"></div>
+    </div>
+    <div class="setting" style="display:block">
+      <b>💵 العملة</b>
+      <select id="currencySelect" onchange="changeCurrency()">
+        <option value="د.ع">دينار عراقي - د.ع</option>
+        <option value="$">دولار - $</option>
+        <option value="ر.س">ريال سعودي - ر.س</option>
+        <option value="د.أ">دينار اردني - د.أ</option>
+      </select>
+    </div>
+    <div class="setting" style="display:block">
+      <b>↕️ ترتيب الأشخاص</b>
+      <select id="sortSelect" onchange="changeSort()">
+        <option value="new">الأحدث أولا</option>
+        <option value="name">حسب الاسم أ-ي</option>
+        <option value="big">أكبر دين أولا</option>
+        <option value="small">أصغر دين أولا</option>
+      </select>
+    </div>
+    <div class="setting">
+      <div><b>☁️ قاعدة بيانات سحابية</b><small id="cloudInfo">غير مفعلة</small></div>
+      <button class="btn btn-dark" style="padding:8px 12px;font-size:13px" onclick="alert('قاعدة البيانات مفعلة - app-deen')">مفعلة ✅</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-gray" onclick="closeSettings()">إغلاق</button>
+      <button class="btn btn-green" onclick="closeSettings()">تم ✅</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <h3 id="modalTitle">أضف دين</h3>
+    <label>المبلغ</label>
+    <input id="amountInput" type="number" inputmode="numeric" placeholder="مثلا: 50000">
+    <label>التفاصيل</label>
+    <input id="noteInput" placeholder="شنو أخذ؟ مثلا: 10 كيلو حنطة">
+    <label>التاريخ</label>
+    <input id="dateInput" type="date">
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-green" onclick="saveTransaction()">حفظ ✅</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="personModal">
+  <div class="card">
+    <h3>تعديل الشخص</h3>
+    <label>الاسم</label><input id="editName">
+    <label>رقم الهاتف</label><input id="editPhone">
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-gray" onclick="closePersonModal()">إلغاء</button>
+      <button class="btn btn-teal" onclick="savePersonEdit()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editTxModal">
+  <div class="card">
+    <h3>تعديل العملية</h3>
+    <label>المبلغ</label><input id="editAmount" type="number">
+    <label>التفاصيل</label><input id="editNote">
+    <label>النوع</label>
+    <select id="editType">
+      <option value="debt">أخذ دين</option>
+      <option value="pay">تسديد</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-gray" onclick="closeEditTx()">إلغاء</button>
+      <button class="btn btn-green" onclick="saveEditTx()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="reportModal">
+  <div class="card">
+    <h3>🧾 تقرير الشخص - هذا الشهر + الكلي</h3>
+    <div id="reportPreview"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-gray" onclick="closeReport()">إغلاق</button>
+      <button class="btn btn-dark" onclick="doPrint()">🖨️ طباعة / PDF</button>
+      <button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="printArea"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBDvSdno0TcqpiAeljtjhNniu6z_hZwxPk",
+  authDomain: "app-deen.firebaseapp.com",
+  projectId: "app-deen",
+  storageBucket: "app-deen.firebasestorage.app",
+  messagingSenderId: "222194043483",
+  appId: "1:222194043483:web:481231747c621fa61dcd7e",
+  measurementId: "G-DY92TG1MMC"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let people = [];
+try{ people = JSON.parse(localStorage.getItem('debt_app_v8') || '[]'); }catch(e){ people=[]; }
+let settings = {};
+try{ settings = JSON.parse(localStorage.getItem('debt_settings_v8') || '{}'); }catch(e){ settings={}; }
+settings = Object.assign({ dark:false, notify:false, currency:'د.ع', sort:'new' }, settings);
+
+let selectedIndex = people.length>0?0:-1;
+let currentType = 'debt';
+let editingTxIndex = -1;
+let cloudEnabled = true;
+let isSyncingFromCloud = false;
+let searchQuery = '';
+
+function saveSettings(){ localStorage.setItem('debt_settings_v8', JSON.stringify(settings)); applySettings(); }
+function applySettings(){
+  document.body.classList.toggle('dark', settings.dark);
+  const swD = document.getElementById('swDark'); if(swD) swD.classList.toggle('on', settings.dark);
+  const swN = document.getElementById('swNotify'); if(swN) swN.classList.toggle('on', settings.notify);
+  document.getElementById('currencySelect').value = settings.currency;
+  document.getElementById('sortSelect').value = settings.sort;
+  document.getElementById('cloudInfo').innerText = cloudEnabled ? 'مفعلة ✅ متصل بالسحابة - app-deen' : 'غير مفعلة';
+}
+function setStatus(t){ const el=document.getElementById('syncStatus'); if(el) el.innerText = t; }
+
+try{
+  setStatus('☁️ متصل بقاعدة البيانات السحابية - app-deen');
+  onSnapshot(doc(db,"debt","main"), (snap)=>{
+    if(snap.exists()){
+      isSyncingFromCloud = true;
+      people = snap.data().people || [];
+      if(snap.data().settings) settings = Object.assign(settings, snap.data().settings);
+      localStorage.setItem('debt_app_v8', JSON.stringify(people));
+      localStorage.setItem('debt_settings_v8', JSON.stringify(settings));
+      if(selectedIndex >= people.length) selectedIndex = people.length>0?0:-1;
+      applySettings();
+      render();
+      setStatus('☁️ تم المزامنة مع السحابة ✅');
+      setTimeout(()=>{ isSyncingFromCloud=false; }, 500);
+    } else {
+      setStatus('☁️ متصل - قاعدة البيانات جاهزة، ضيف أول شخص');
+    }
+  }, (err)=>{
+    setStatus('📱 حفظ محلي - تحقق من قواعد Firestore');
+  });
+}catch(e){ setStatus('📱 حفظ محلي'); }
+
+async function saveToCloud(){
+  if(!cloudEnabled || isSyncingFromCloud) return;
+  try{ await setDoc(doc(db,"debt","main"), { people, updatedAt: new Date().toISOString(), settings }); setStatus('☁️ محفوظ بالسحابة ✅'); }catch(e){ setStatus('⚠️ محفوظ محليا فقط - تحقق من Rules'); }
+}
+
+window.save = function(){ localStorage.setItem('debt_app_v8', JSON.stringify(people)); render(); saveToCloud(); }
+window.getTotal = (p)=> p.history.reduce((s,t)=>s+t.amount,0);
+window.getTaken = (p)=> p.history.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0);
+window.getPaid = (p)=> p.history.filter(t=>t.amount<0).reduce((s,t)=>s+Math.abs(t.amount),0);
+function isThisMonth(t){
+  const now = new Date();
+  let d = null;
+  if(t.iso){ d = new Date(t.iso); }
+  else if(t.date){ const parsed = new Date(t.date); d = isNaN(parsed) ? new Date() : parsed; }
+  else { d = new Date(); }
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+}
+window.getMonthTaken = (p)=> p.history.filter(t=>t.amount>0 && isThisMonth(t)).reduce((s,t)=>s+t.amount,0);
+window.getMonthPaid = (p)=> p.history.filter(t=>t.amount<0 && isThisMonth(t)).reduce((s,t)=>s+Math.abs(t.amount),0);
+window.fmt = (n)=> Number(n||0).toLocaleString('en-US') + ' ' + settings.currency;
+window.todayISO = ()=> new Date().toISOString().slice(0,10);
+
+window.onSearch = function(){
+  searchQuery = document.getElementById('searchInput').value.trim();
+  document.getElementById('clearSearchBtn').style.display = searchQuery ? 'block' : 'none';
+  render();
+}
+window.clearSearch = function(){
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  document.getElementById('clearSearchBtn').style.display = 'none';
+  render();
+}
+window.selectPerson = function(origIndex){
+  selectedIndex = origIndex;
+  clearSearch();
+  render();
+  setTimeout(()=>{ document.getElementById('detail')?.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+}
+window.openSettings = ()=>{ document.getElementById('settingsModal').classList.add('open'); applySettings(); }
+window.closeSettings = ()=> document.getElementById('settingsModal').classList.remove('open');
+window.toggleDark = ()=>{ settings.dark = !settings.dark; saveSettings(); render(); saveToCloud(); }
+window.toggleNotify = async ()=>{
+  if(!settings.notify){
+    try{ const p = await Notification.requestPermission(); if(p !== 'granted') return alert('لازم تسمح بالتنبيهات من المتصفح'); }catch(e){}
+    settings.notify = true; saveSettings(); saveToCloud(); alert('تم تفعيل التذكير ✅');
+  } else { settings.notify=false; saveSettings(); saveToCloud(); }
+}
+window.changeCurrency = ()=>{ settings.currency = document.getElementById('currencySelect').value; saveSettings(); render(); saveToCloud(); }
+window.changeSort = ()=>{ settings.sort = document.getElementById('sortSelect').value; saveSettings(); render(); saveToCloud(); }
+window.addPerson = function(){
+  const name=document.getElementById('newName').value.trim();
+  const phone=document.getElementById('newPhone').value.trim();
+  if(!name) return alert('اكتب اسم الشخص');
+  people.push({name, phone, history:[], createdAt: Date.now()});
+  document.getElementById('newName').value=''; document.getElementById('newPhone').value='';
+  selectedIndex=people.length-1; clearSearch(); save();
+}
+window.deletePerson = function(i){
+  if(!confirm('متأكد تريد تحذف '+people[i].name+' وكل سجله؟')) return;
+  people.splice(i,1); selectedIndex=people.length>0?0:-1; save();
+}
+window.openPersonEdit = function(){
+  if(selectedIndex<0) return;
+  document.getElementById('editName').value=people[selectedIndex].name;
+  document.getElementById('editPhone').value=people[selectedIndex].phone||'';
+  document.getElementById('personModal').classList.add('open');
+}
+window.closePersonModal = ()=> document.getElementById('personModal').classList.remove('open');
+window.savePersonEdit = function(){
+  const n=document.getElementById('editName').value.trim();
+  if(!n) return alert('اكتب الاسم');
+  people[selectedIndex].name=n; people[selectedIndex].phone=document.getElementById('editPhone').value.trim();
+  closePersonModal(); save();
+}
+window.openModal = function(type){
+  if(selectedIndex<0) return alert('ضيف شخص أولا');
+  currentType=type;
+  document.getElementById('modalTitle').innerText = type==='debt'?'أضف دين جديد':'تسديد مبلغ';
+  document.getElementById('noteInput').placeholder = type==='debt'?'شنو أخذ؟ مثلا: 10 كيلو حنطة':'ملاحظة، مثلا: سدد جزء';
+  document.getElementById('amountInput').value=''; document.getElementById('noteInput').value=''; document.getElementById('dateInput').value=todayISO();
+  document.getElementById('modal').classList.add('open');
+}
+window.closeModal = ()=> document.getElementById('modal').classList.remove('open');
+window.saveTransaction = function(){
+  const amount=parseFloat(document.getElementById('amountInput').value);
+  let note=document.getElementById('noteInput').value.trim();
+  const dateVal=document.getElementById('dateInput').value || todayISO();
+  if(!amount || amount<=0) return alert('اكتب مبلغ صحيح');
+  if(!note) note = currentType==='debt'?'دين جديد':'تسديد';
+  const d=new Date(dateVal);
+  people[selectedIndex].history.unshift({amount: currentType==='debt'?amount:-amount, note, date: d.toLocaleDateString('ar-IQ')+' - '+new Date().toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'}), iso: dateVal});
+  closeModal(); save();
+}
+window.deleteTx = function(i){ if(!confirm('تحذف هاي العملية؟')) return; people[selectedIndex].history.splice(i,1); save(); }
+window.openEditTx = function(i){
+  editingTxIndex=i; const t=people[selectedIndex].history[i];
+  document.getElementById('editAmount').value=Math.abs(t.amount);
+  document.getElementById('editNote').value=t.note;
+  document.getElementById('editType').value=t.amount>0?'debt':'pay';
+  document.getElementById('editTxModal').classList.add('open');
+}
+window.closeEditTx = ()=> document.getElementById('editTxModal').classList.remove('open');
+window.saveEditTx = function(){
+  const amount=parseFloat(document.getElementById('editAmount').value);
+  if(!amount) return alert('اكتب مبلغ');
+  const type=document.getElementById('editType').value;
+  people[selectedIndex].history[editingTxIndex].amount = type==='debt'?amount:-amount;
+  people[selectedIndex].history[editingTxIndex].note = document.getElementById('editNote').value.trim()||'عملية';
+  closeEditTx(); save();
+}
+function buildReportHTML(p){
+  const now = new Date();
+  const monthName = now.toLocaleDateString('ar-IQ', {month:'long', year:'numeric'});
+  const totalAll = getTotal(p);
+  const monthTaken = getMonthTaken(p);
+  const monthPaid = getMonthPaid(p);
+  const today = new Date().toLocaleDateString('ar-IQ');
+  const monthStart = '1 / ' + (now.getMonth()+1) + ' / ' + now.getFullYear();
+  let rows = '';
+  const monthHistory = [...p.history].reverse().filter(t=> isThisMonth(t));
+  if(monthHistory.length===0){
+    rows = '<tr><td colspan="3" style="text-align:center">ماكو عمليات خلال هذا الشهر</td></tr>';
+  } else {
+    monthHistory.forEach((t,idx)=>{
+      rows += `<tr><td>${idx+1}</td><td>${t.note}<br><small style="color:#666">${t.date}</small></td><td style="color:${t.amount>0?'#ea580c':'#16a34a'};font-weight:800">${t.amount>0?'أخذ +':'سدد -'} ${fmt(Math.abs(t.amount))}</td></tr>`;
+    });
+  }
+  return `
+  <div class="report">
+    <div class="report-head">
+      <h2>🧾 تقرير دين - ${p.name}</h2>
+      <p>تاريخ التقرير: ${today}</p>
+      <p>الشهر: ${monthName} | من ${monthStart} إلى ${today}</p>
+    </div>
+    <div class="report-info">
+      <div>الاسم: <b>${p.name}</b><br>الرقم: <b>${p.phone||'---'}</b></div>
+      <div style="text-align:left">عمليات هذا الشهر: <b>${monthHistory.length}</b><br>العمليات الكلي: <b>${p.history.length}</b></div>
+    </div>
+    <div class="month-box">
+      <h4>📅 حساب هذا الشهر فقط - من يوم 1</h4>
+      <div class="month-row"><span>مجموع اللي أخذه خلال هذا الشهر:</span><b style="color:#ea580c">${fmt(monthTaken)}</b></div>
+      <div class="month-row"><span>مجموع اللي سدده خلال هذا الشهر:</span><b style="color:#16a34a">${fmt(monthPaid)}</b></div>
+      <div class="month-row"><span>الصافي لهذا الشهر:</span><b>${fmt(monthTaken - monthPaid)}</b></div>
+    </div>
+    <div style="font-weight:800;margin:10px 0">تفاصيل عمليات هذا الشهر:</div>
+    <table class="report-table">
+      <tr><th>#</th><th>التفاصيل</th><th>المبلغ</th></tr>
+      ${rows}
+    </table>
+    <div class="report-total"><span>الباقي عليه خلال كل المدة (الكلي):</span><span>${fmt(totalAll)}</span></div>
+    <p style="font-size:12px;color:#666;text-align:center;margin:8px 0 0">هذا الباقي يشمل كل الشهور السابقة + هذا الشهر</p>
+  </div>`;
+}
+window.openReport = function(){
+  if(selectedIndex<0) return alert('اختار شخص أولا');
+  const p = people[selectedIndex];
+  document.getElementById('reportPreview').innerHTML = buildReportHTML(p);
+  document.getElementById('reportModal').classList.add('open');
+}
+window.closeReport = ()=> document.getElementById('reportModal').classList.remove('open');
+window.doPrint = function(){
+  if(selectedIndex<0) return;
+  const p = people[selectedIndex];
+  document.getElementById('printArea').innerHTML = buildReportHTML(p);
+  closeReport();
+  setTimeout(()=> window.print(), 200);
+}
+window.shareReportWhatsApp = function(){
+  if(selectedIndex<0) return; const p=people[selectedIndex];
+  const now = new Date();
+  const monthName = now.toLocaleDateString('ar-IQ', {month:'long', year:'numeric'});
+  let msg='🧾 *تقرير دين - '+p.name+'*%0A';
+  msg+='الشهر: '+monthName+' (من يوم 1)%0A%0A';
+  msg+='📅 *هذا الشهر:*%0A';
+  msg+='🟠 أخذ: '+fmt(getMonthTaken(p))+'%0A';
+  msg+='🟢 سدد: '+fmt(getMonthPaid(p))+'%0A%0A';
+  msg+='💰 *الباقي عليه خلال كل المدة: '+fmt(getTotal(p))+'*%0A';
+  const phone=(p.phone||'').replace(/[^0-9]/g,'');
+  window.open(phone?'https://wa.me/'+phone+'?text='+msg:'https://wa.me/?text='+msg,'_blank');
+}
+window.shareWhatsApp = window.shareReportWhatsApp;
+window.exportBackup = function(){
+  const data={app:'debt',version:8,exportedAt:new Date().toISOString(),people,settings};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='debt-backup-'+todayISO()+'.json'; a.click();
+  navigator.clipboard?.writeText(JSON.stringify(data)).catch(()=>{});
+  alert('تم تصدير النسخة ✅ ونسخها ايضا');
+}
+window.importBackup = function(e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); people=j.people||j; if(j.settings) settings=Object.assign(settings,j.settings); selectedIndex=people.length>0?0:-1; saveSettings(); save(); alert('تم الاستيراد بنجاح ✅'); }catch(err){ alert('الملف مو صحيح'); } }; r.readAsText(file);
+}
+window.clearAll = function(){
+  if(!confirm('متأكد تريد تمسح كل البيانات؟ سوي نسخة احتياطية قبلها')) return;
+  people=[]; selectedIndex=-1; save();
+}
+window.printRecord = window.openReport;
+window.render = function(){
+  let totalAll=0, totalPaid=0;
+  people.forEach(p=>{ totalAll+=getTotal(p); totalPaid+=getPaid(p); });
+  document.getElementById('totalAll').innerText=fmt(totalAll);
+  document.getElementById('totalPaid').innerText=fmt(totalPaid);
+  document.getElementById('countPeople').innerText=people.length+' شخص';
+  document.getElementById('peopleCountLabel').innerText = searchQuery ? 'نتائج البحث: ' + people.filter(p=>p.name.includes(searchQuery)).length : people.length + ' شخص';
+  let filtered = people.map((p,i)=>({p,orig:i})).filter(x=>!searchQuery || x.p.name.includes(searchQuery) || (x.p.phone||'').includes(searchQuery));
+  if(settings.sort==='name') filtered.sort((a,b)=>a.p.name.localeCompare(b.p.name,'ar'));
+  if(settings.sort==='big') filtered.sort((a,b)=>getTotal(b.p)-getTotal(a.p));
+  if(settings.sort==='small') filtered.sort((a,b)=>getTotal(a.p)-getTotal(b.p));
+  if(settings.sort==='new') filtered.sort((a,b)=>(b.p.createdAt||0)-(a.p.createdAt||0));
+  document.getElementById('peopleList').innerHTML = filtered.map(({p,orig})=>`
+    <div class="person ${orig===selectedIndex?'active':''}" onclick="selectPerson(${orig})">
+      <div class="check">${orig===selectedIndex?'✓':''}</div>
+      <b>${p.name}</b><div class="phone">${p.phone||'بدون رقم'}</div>
+      <div class="amt">${fmt(getTotal(p))}</div><div class="hint">باقي عليه - كل المدة</div>
+      ${getTotal(p)===0 && p.history.length>0 ? '<span class="badge">✅ مسدد بالكامل</span>':''}
+    </div>`).join('') || '<div class="empty" style="grid-column:1/-1">ماكو نتائج، جرب اسم ثاني أو ضيف شخص جديد</div>';
+  const detail=document.getElementById('detail');
+  if(selectedIndex<0 || !people[selectedIndex]){ detail.innerHTML='<div class="empty">اضغط على أي شخص حتى يطلع سجله هنا 👆</div>'; return; }
+  const p=people[selectedIndex];
+  const firstLetter = p.name.charAt(0) || '?';
+  detail.innerHTML=`
+    <div class="person-head">
+      <div class="avatar">${firstLetter}</div>
+      <div style="flex:1">
+        <h2>${p.name}</h2>
+        <p>📞 ${p.phone||'بدون رقم'} • الباقي الكلي: <b style="color:#0f766e">${fmt(getTotal(p))}</b></p>
+      </div>
+      <div><button class="iconbtn" onclick="openPersonEdit()">✏️ تعديل</button> <button class="iconbtn" onclick="deletePerson(${selectedIndex})" style="color:#dc2626">🗑️</button></div>
+    </div>
+    <div class="mini-stats">
+      <div class="mini"><small>🟠 أخذ هذا الشهر</small><b>${fmt(getMonthTaken(p))}</b></div>
+      <div class="mini"><small>🟢 سدد هذا الشهر</small><b>${fmt(getMonthPaid(p))}</b></div>
+      <div class="mini"><small>💰 الباقي الكلي</small><b>${fmt(getTotal(p))}</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-orange" onclick="openModal('debt')">+ أضف دين</button>
+      <button class="btn btn-green" onclick="openModal('pay')">💵 تسديد</button>
+    </div>
+    <div class="tools">
+      <button class="btn btn-dark" onclick="openReport()">🧾 تقرير هذا الشهر</button>
+      <button class="btn btn-gray" onclick="doPrint()">🖨️ طباعة تقريره</button>
+      <button class="btn btn-green" onclick="shareReportWhatsApp()">📲 واتساب</button>
+    </div>
+    <div class="history"><b>📋 سجل الدين والمدفوعات - الكلي</b>
+      ${p.history.length===0?'<div class="empty">ماكو أي عملية بعد</div>':p.history.map((t,i)=>`
+        <div class="item">
+          <div><b>${t.note}</b><small>${t.date}</small></div>
+          <div style="text-align:left"><div class="${t.amount>0?'up':'down'}">${t.amount>0?'+':''}${fmt(t.amount)}</div>
+          <div style="font-size:12px"><a href="#" onclick="openEditTx(${i});return false">تعديل</a> | <a href="#" style="color:#dc2626" onclick="deleteTx(${i});return false">حذف</a></div></div>
+        </div>`).join('')}
+    </div>`;
+}
+applySettings();
+render();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
